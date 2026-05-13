@@ -1,6 +1,8 @@
-﻿using System;
+﻿using System.Collections.Generic;
+using System;
 using System.Linq;
 using UnityEngine.InputSystem;
+using System.Reflection;
 
 namespace ALaborateUnityUtils
 {
@@ -24,9 +26,13 @@ namespace ALaborateUnityUtils
         public static void FillInputActions(InputActionMap map, object instance)
         {
             var type = instance.GetType();
-            var fields = type.GetFields(System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            var actionsFields = from f in fields where f.FieldType == typeof(InputAction) select f;
-            foreach(var field in actionsFields)
+            List<FieldInfo> fields = new();
+            while (!type.Namespace.Contains("Unity"))
+            {
+                fields.AddRange(from f in type.GetFields(BindingFlags.NonPublic | BindingFlags.Instance) where f.FieldType == typeof(InputAction) select f);
+                type = type.BaseType;
+            }
+            foreach(var field in fields)
             {
                 InputAction minDistAction = null;
                 int minDist = int.MaxValue;
